@@ -453,6 +453,9 @@ class PinkTromboneProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this.initialized = false;
+    this.samplesProcessed = 0;
+    this.blockLength = 512;
+    this.visualizationCounter = 0;
     this.port.onmessage = (e) => this.handleMessage(e.data);
   }
 
@@ -508,17 +511,26 @@ class PinkTromboneProcessor extends AudioWorkletProcessor {
       output[j] = vocalOutput * 0.125;
     }
 
-    Glottis.finishBlock();
-    Tract.finishBlock();
+    // Only call finishBlock every 512 samples (matching original block size)
+    this.samplesProcessed += N;
+    if (this.samplesProcessed >= this.blockLength) {
+      this.samplesProcessed -= this.blockLength;
+      Glottis.finishBlock();
+      Tract.finishBlock();
+    }
 
-    // Send amplitude data back to main thread for visualization
-    this.port.postMessage({
-      type: 'amplitudes',
-      maxAmplitude: Array.from(Tract.maxAmplitude),
-      noseMaxAmplitude: Array.from(Tract.noseMaxAmplitude),
-      diameter: Array.from(Tract.diameter),
-      noseDiameter: Array.from(Tract.noseDiameter)
-    });
+    // Send amplitude data ~30 times/second (every ~10 process calls)
+    this.visualizationCounter++;
+    if (this.visualizationCounter >= 10) {
+      this.visualizationCounter = 0;
+      this.port.postMessage({
+        type: 'amplitudes',
+        maxAmplitude: Array.from(Tract.maxAmplitude),
+        noseMaxAmplitude: Array.from(Tract.noseMaxAmplitude),
+        diameter: Array.from(Tract.diameter),
+        noseDiameter: Array.from(Tract.noseDiameter)
+      });
+    }
 
     return true;
   }
