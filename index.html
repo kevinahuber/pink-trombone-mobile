@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Pink Trombone</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: white;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    #container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #controls {
+      display: flex;
+      gap: 8px;
+      padding: 8px;
+      z-index: 1;
+    }
+
+    .control-btn {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 2px solid #FFEEF5;
+      background: #FFEEF5;
+      color: orchid;
+      cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .control-btn.active {
+      background: orchid;
+      border-color: orchid;
+      color: white;
+    }
+
+    #canvas-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      touch-action: none;
+      display: block;
+    }
+
+    @media (orientation: landscape) {
+      #container {
+        flex-direction: row;
+      }
+
+      #controls {
+        flex-direction: column;
+        padding: 8px;
+        order: 1;
+      }
+    }
+
+    @supports (padding: env(safe-area-inset-top)) {
+      #container {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        padding-left: env(safe-area-inset-left);
+        padding-right: env(safe-area-inset-right);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="container">
+    <div id="controls">
+      <button id="voiceBtn" class="control-btn active" aria-pressed="true">Voice</button>
+      <button id="wobbleBtn" class="control-btn active" aria-pressed="true">Wobble</button>
+      <button id="alwaysBtn" class="control-btn active" aria-pressed="true">Always</button>
+    </div>
+    <div id="canvas-wrapper">
+      <canvas id="tractCanvas" width="600" height="600"></canvas>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
