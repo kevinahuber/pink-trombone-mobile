@@ -112,7 +112,7 @@ const Glottis = {
   intensity: 0,
   loudness: 1,
   isTouched: false,
-  autoWobble: true,
+  autoWobble: false,
   alwaysVoice: true,
   alpha: 0,
   E0: 0,
