@@ -26,7 +26,7 @@ const ui = new UI(canvas);
 
 let time = 0;
 let alwaysVoice = true;
-let autoWobble = true;
+let autoWobble = false;
 let voiceOn = false;
 let audioStarted = false;
 
@@ -111,7 +111,8 @@ function redraw() {
   time = Date.now() / 1000;
   ui.updateTouches(time);
 
-  ctx.clearRect(0, 0, 600, 600);
+  ctx.fillStyle = '#FFEEF5';
+  ctx.fillRect(0, 0, 600, 600);
   tractUI.draw(time);
   glottisUI.drawKeyboard();
   glottisUI.drawPitchControl();
