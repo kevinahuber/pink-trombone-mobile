@@ -27,7 +27,7 @@ const ui = new UI(canvas);
 let time = 0;
 let alwaysVoice = true;
 let autoWobble = true;
-let voiceOn = true;
+let voiceOn = false;
 let audioStarted = false;
 
 // Button setup
@@ -40,7 +40,7 @@ function updateButton(btn, active) {
   btn.setAttribute('aria-pressed', active);
 }
 
-voiceBtn.addEventListener('click', async () => {
+async function ensureAudio() {
   if (!audioStarted) {
     await audioSystem.init();
     await audioSystem.startSound();
@@ -49,53 +49,48 @@ voiceBtn.addEventListener('click', async () => {
       tractUI.updateFromWorklet(data);
     });
   }
+}
+
+function sendCurrentParams() {
+  if (!audioStarted) return;
+  const glottisResult = glottisUI.handleTouches(ui.touches);
+  const tractResult = tractUI.handleTouches(ui.touches);
+  audioSystem.sendParams({
+    frequency: glottisResult.frequency,
+    tenseness: glottisResult.tenseness,
+    isTouched: voiceOn && (glottisResult.isTouched || alwaysVoice),
+    alwaysVoice: alwaysVoice && voiceOn,
+    autoWobble: autoWobble,
+    targetDiameter: Array.from(tractResult.targetDiameter),
+    velumTarget: tractResult.velumTarget,
+    constrictions: tractResult.constrictions
+  });
+}
+
+voiceBtn.addEventListener('click', async () => {
+  await ensureAudio();
   voiceOn = !voiceOn;
   updateButton(voiceBtn, voiceOn);
+  sendCurrentParams();
 });
 
 wobbleBtn.addEventListener('click', async () => {
-  if (!audioStarted) {
-    await audioSystem.init();
-    await audioSystem.startSound();
-    audioStarted = true;
-    audioSystem.onAmplitudes((data) => {
-      tractUI.updateFromWorklet(data);
-    });
-  }
+  await ensureAudio();
   autoWobble = !autoWobble;
   updateButton(wobbleBtn, autoWobble);
+  sendCurrentParams();
 });
 
 alwaysBtn.addEventListener('click', async () => {
-  if (!audioStarted) {
-    await audioSystem.init();
-    await audioSystem.startSound();
-    audioStarted = true;
-    audioSystem.onAmplitudes((data) => {
-      tractUI.updateFromWorklet(data);
-    });
-  }
+  await ensureAudio();
   alwaysVoice = !alwaysVoice;
   updateButton(alwaysBtn, alwaysVoice);
+  sendCurrentParams();
 });
 
 // Touch handling
 ui.onTouchChange = () => {
-  const glottisResult = glottisUI.handleTouches(ui.touches);
-  const tractResult = tractUI.handleTouches(ui.touches);
-
-  if (audioStarted) {
-    audioSystem.sendParams({
-      frequency: glottisResult.frequency,
-      tenseness: glottisResult.tenseness,
-      isTouched: voiceOn && (glottisResult.isTouched || alwaysVoice),
-      alwaysVoice: alwaysVoice && voiceOn,
-      autoWobble: autoWobble,
-      targetDiameter: Array.from(tractResult.targetDiameter),
-      velumTarget: tractResult.velumTarget,
-      constrictions: tractResult.constrictions
-    });
-  }
+  sendCurrentParams();
 };
 
 // Canvas resizing
